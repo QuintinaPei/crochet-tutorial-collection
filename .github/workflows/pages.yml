@@ -1,0 +1,42 @@
+name: Publish crochet guide
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy public tutorial files
+        run: |
+          mkdir -p site
+          curl -fL --retry 3 -o site/index.html https://crochet-guide-20261216.quintpei.chatgpt.site/index.html
+          curl -fL --retry 3 -o site/styles.css https://crochet-guide-20261216.quintpei.chatgpt.site/styles.css
+          curl -fL --retry 3 -o site/app.js https://crochet-guide-20261216.quintpei.chatgpt.site/app.js
+          test -s site/index.html && test -s site/styles.css && test -s site/app.js
+      - name: Save a standalone copy in this repository
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add crochet guide files'
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
