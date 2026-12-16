@@ -52,7 +52,7 @@ const photoCredits = {
   blanket:['Şeyma Yamaç','https://www.pexels.com/photo/cozy-crochet-blanket-on-sofa-in-warm-sunlight-34306280/'],
   shawl:['Dilara Hazıroğlu','https://www.pexels.com/photo/folded-crochet-shawl-19814919/'],
   cushion:['Лена Силантьева','https://www.pexels.com/photo/crocheted-pillow-case-11341209/'],
-  ball:['Patricia Barrios Jaime','https://www.pexels.com/photo/close-up-of-a-knitted-toy-12486705/'],
+  ball:['Maddy · CC0','https://commons.wikimedia.org/wiki/File:Yarn_Ball.jpg'],
   vest:['Anj Namoro','https://www.pexels.com/photo/blue-and-white-sleeveless-top-2850487/']
 };
 const photo = (p,detail=false) => detail
@@ -61,16 +61,17 @@ const photo = (p,detail=false) => detail
 
 function demoSvg(b,stage){
   const kind=b.abbr.split(' ')[0];
-  const counts={ch:[1,2,1],sc:[1,2,1],hdc:[2,3,1],dc:[3,2,1],'sl':[1,2,1],MR:[0,1,6],inc:[1,2,1],turn:[1,1,1]};
+  const counts={ch:[1,2,1],sc:[2,2,1],hdc:[2,3,1],dc:[3,2,1],'sl':[1,2,1],MR:[0,1,1],inc:[1,2,1],turn:[1,1,1]};
   const count=(counts[kind]||[1,2,1])[stage];
   const x=[115,103,128][stage], y=[58,87,53][stage];
   const foundation=kind==='MR'
     ? `<circle cx="105" cy="113" r="38" fill="none" stroke="#bb8470" stroke-width="5" stroke-dasharray="170 70"/><path d="M139 105l18 8" stroke="#bb8470" stroke-width="5"/>`
     : `<path d="M20 143q12-22 24 0q12-22 24 0q12-22 24 0q12-22 24 0q12-22 24 0q12-22 24 0" fill="none" stroke="#bb8470" stroke-width="6" stroke-linecap="round"/>`;
+  const ringStitches=kind==='MR'&&stage===2?Array.from({length:6},(_,i)=>{let a=i*Math.PI/3;return `<circle cx="${105+38*Math.cos(a)}" cy="${113+38*Math.sin(a)}" r="6" fill="#e3ab76"/>`}).join(''):'';
   const special=kind==='inc' ? `<path d="M92 137l-18-38m18 38l21-38" stroke="#dc9b50" stroke-width="5" fill="none"/>` : kind==='turn' ? `<path d="M159 119q24-61-42-62" fill="none" stroke="#dc9b50" stroke-width="5" marker-end="url(#arrow)"/>` : '';
   const loops=Array.from({length:Math.min(count,6)},(_,i)=>`<ellipse cx="${x+2+i*10}" cy="${y-22-i*5}" rx="9" ry="15" fill="#f9e4c7" stroke="#a86250" stroke-width="3"/>`).join('');
   const yarn=kind==='MR'?`M8 20 Q56 40 ${x-8} ${y-19}`:`M8 27 Q52 28 ${x-8} ${y-19}`;
-  return `<svg class="demo-svg" viewBox="0 0 220 170" role="img" aria-label="${b.name}第 ${stage+1} 步示意图"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0l8 4-8 4" fill="#dc9b50"/></marker></defs><rect width="220" height="170" rx="13" fill="#f1f5ed"/>${foundation}${special}<path d="${yarn}" fill="none" stroke="#c87867" stroke-width="5" stroke-linecap="round"/><g class="demo-hook" style="transform-origin:${x}px ${y}px"><path d="M${x+31} ${y-68}L${x+2} ${y+13}q-5 10-14 4q-7-5-2-12" fill="none" stroke="#486e5b" stroke-width="7" stroke-linecap="round"/></g>${loops}<circle cx="${x}" cy="${y+13}" r="4" fill="#dc9b50"/><text x="18" y="162" font-size="12" fill="#52705d">${stage+1} / 3</text></svg>`;
+  return `<svg class="demo-svg" viewBox="0 0 220 170" role="img" aria-label="${b.name}第 ${stage+1} 步示意图"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0l8 4-8 4" fill="#dc9b50"/></marker></defs><rect width="220" height="170" rx="13" fill="#f1f5ed"/>${foundation}${ringStitches}${special}<path d="${yarn}" fill="none" stroke="#c87867" stroke-width="5" stroke-linecap="round"/><g class="demo-hook" style="transform-origin:${x}px ${y}px"><path d="M${x+31} ${y-68}L${x+2} ${y+13}q-5 10-14 4q-7-5-2-12" fill="none" stroke="#486e5b" stroke-width="7" stroke-linecap="round"/></g>${loops}<circle cx="${x}" cy="${y+13}" r="4" fill="#dc9b50"/><text x="18" y="162" font-size="12" fill="#52705d">${stage+1} / 3</text></svg>`;
 }
 function demoCard(b){return `<div class="stitch-demo" data-demo="${b.abbr}"><div class="demo-title">${b.name} <small>${b.abbr}</small></div><div class="demo-frame">${b.steps.map((step,i)=>`<div class="demo-slide ${i===0?'active':''}" data-slide="${i}">${demoSvg(b,i)}<p>${step}</p></div>`).join('')}</div><div class="demo-controls"><span class="demo-counter">1 / 3</span><button type="button" class="demo-toggle" aria-label="暂停${b.name}动画">暂停动画</button></div></div>`;}
 function relevantBasics(p){let names=p.stitches.split('、');return basics.filter(b=>names.some(n=>b.name===n||(n==='加针'||n==='减针')&&b.name==='加针与减针'||n==='转行'&&b.name==='转行与数针'));}
