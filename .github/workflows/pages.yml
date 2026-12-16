@@ -24,8 +24,10 @@ jobs:
           curl -fL --retry 3 -o site/index.html https://crochet-guide-20261216.quintpei.chatgpt.site/index.html
           curl -fL --retry 3 -o site/styles.css https://crochet-guide-20261216.quintpei.chatgpt.site/styles.css
           curl -fL --retry 3 -o site/app.js https://crochet-guide-20261216.quintpei.chatgpt.site/app.js
-          curl -fL --retry 3 -o /tmp/crochet-photos.tar.gz https://crochet-guide-20261216.quintpei.chatgpt.site/photos.tar.gz
-          tar -xzf /tmp/crochet-photos.tar.gz -C site
+          mkdir -p site/photos
+          for name in coaster scarf beanie gloves headband tote blanket shawl cushion ball vest; do
+            curl -fL --retry 3 -o site/photos/${name}.jpg https://crochet-guide-20261216.quintpei.chatgpt.site/photos/${name}.jpg
+          done
           find site -type f -name '._*' -delete
           test -s site/index.html && test -s site/styles.css && test -s site/app.js
           test -s site/photos/coaster.jpg && test -s site/photos/vest.jpg
