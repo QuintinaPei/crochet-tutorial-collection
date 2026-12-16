@@ -26,15 +26,17 @@ jobs:
           curl -fL --retry 3 -o site/app.js https://crochet-guide-20261216.quintpei.chatgpt.site/app.js
           curl -fL --retry 3 -o /tmp/crochet-photos.tar.gz https://crochet-guide-20261216.quintpei.chatgpt.site/photos.tar.gz
           tar -xzf /tmp/crochet-photos.tar.gz -C site
+          find site -type f -name '._*' -delete
           test -s site/index.html && test -s site/styles.css && test -s site/app.js
           test -s site/photos/coaster.jpg && test -s site/photos/vest.jpg
       - name: Save a standalone copy in this repository
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add site/
+          git add -A site/
           if ! git diff --cached --quiet; then
             git commit -m 'Update crochet guide files and photos'
+            git pull --rebase origin main
             git push
           fi
       - uses: actions/configure-pages@v5
